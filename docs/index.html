@@ -11,21 +11,17 @@
     <meta property="og:title" content="PDF Map Editor" />
     <meta
       property="og:description"
-      content="Mark up large PDF maps on Windows and print them sharp. In Arabic and English."
+      content="Draw all over your giant PDF maps on Windows, and print them sharp. In Arabic and English."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mahmoudelshiha.github.io/pdf-map-editor/" />
     <meta property="og:image" content="https://mahmoudelshiha.github.io/pdf-map-editor/share.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#ffc928" />
     <link rel="icon" href="icon.png" />
-    <link
-      rel="preload"
-      href="fonts/IBMPlexSansArabic-Bold.ttf"
-      as="font"
-      type="font/ttf"
-      crossorigin
-    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500..800&display=swap" />
     <style>
       @font-face {
         font-family: Plex;
@@ -38,513 +34,760 @@
         src: url('fonts/IBMPlexSansArabic-Bold.ttf');
         font-display: swap;
       }
-      /* The page is laid out as a drawing sheet: a frame, ruled cells and a title block. */
+      /* The colours of the globe in the app icon. */
       :root {
         color-scheme: light;
-        --paper: #f8fafc;
-        --card: #fff;
-        --ink: #1e293b;
-        --muted: #475569;
-        --rule: #64748b;
-        --hairline: #cbd5e1;
-        --accent: #ea580c;
-        --accent-hover: #f97316;
-        --on-accent: #000;
-        --pipe: #1d4ed8;
-        --gap: clamp(20px, 3.4vw, 48px);
-        --quick: 180ms ease-out;
+        --sun: #ffc928;
+        --sun-light: #ffdb63;
+        --sea: #5cc8f5;
+        --sea-light: #8bdafb;
+        --land: #7ed957;
+        --land-light: #9fe57e;
+        --beret: #1f2a5a;
+        --pin: #d92d1c;
+        --pin-dark: #97190c;
+        --white: #fff;
+        --side: max(20px, calc((100vw - 1180px) / 2));
+        --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
       }
       * {
         box-sizing: border-box;
         margin: 0;
       }
       body {
-        padding: clamp(8px, 1.6vw, 24px);
+        overflow-x: clip;
         font:
-          17px/1.65 Plex,
+          500 19px/1.6 'Baloo Bhaijaan 2',
+          Plex,
           'Segoe UI',
           system-ui,
           sans-serif;
-        color: var(--ink);
-        background: var(--paper);
+        color: var(--beret);
+        background: var(--sun);
       }
       a {
         color: inherit;
         text-underline-offset: 4px;
-        transition: color var(--quick);
       }
-      a:hover {
-        color: #b33f05;
-      }
-      :focus-visible {
-        outline: 3px solid var(--pipe);
-        outline-offset: 3px;
-      }
-      h1,
-      h2 {
-        line-height: 1.15;
-        text-wrap: balance;
-      }
-      [lang='ar'] :is(h1, h2) {
-        line-height: 1.4;
-      }
-      h1 {
-        font-size: clamp(36px, 6vw, 76px);
-      }
-      h2 {
-        font-size: clamp(24px, 2.6vw, 34px);
-      }
-      .sheet {
-        max-width: 1360px;
-        margin-inline: auto;
-        background: var(--card);
-        border: 2px solid var(--ink);
-      }
-      header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px var(--gap);
-        font-weight: 700;
-        border-bottom: 1px solid var(--rule);
-      }
-      header img {
-        display: block;
-      }
-      header button {
-        min-width: 44px;
-        min-height: 44px;
-        margin-inline-start: auto;
-        padding: 6px 16px;
+      button {
         font: inherit;
         color: inherit;
-        background: none;
-        border: 1px solid var(--rule);
         cursor: pointer;
-        transition: background var(--quick);
       }
-      header button:hover {
-        background: #e2e8f0;
+      :focus-visible {
+        outline: 4px solid var(--beret);
+        outline-offset: 4px;
       }
+      h1,
+      h2,
+      h3 {
+        font-weight: 800;
+        line-height: 1.08;
+        text-wrap: balance;
+      }
+      [lang='ar'] :is(h1, h2, h3) {
+        line-height: 1.35;
+      }
+      h1 {
+        font-size: clamp(44px, 5.9vw, 82px);
+      }
+      h2 {
+        font-size: clamp(36px, 4.6vw, 60px);
+      }
+      h3 {
+        font-size: clamp(28px, 3vw, 40px);
+      }
+      p {
+        max-width: 32em;
+        text-wrap: pretty;
+      }
+      header,
+      section,
+      footer {
+        padding-inline: var(--side);
+      }
+      section {
+        position: relative;
+      }
+
+      /* Hero: a yellow map that visitors can draw on. */
       .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(330px, 400px);
-        border-bottom: 1px solid var(--rule);
+        isolation: isolate;
+        padding-bottom: clamp(70px, 9vw, 130px);
+        overflow: clip;
+        background: var(--sun);
       }
-      .claim {
-        align-self: center;
-        padding: clamp(32px, 5vw, 72px) var(--gap);
+      .roads,
+      .ink {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
       }
-      .claim p {
-        max-width: 34em;
-        margin-top: 20px;
-        font-size: 19px;
-        color: var(--muted);
+      .roads {
+        z-index: -1;
+        fill: none;
+        stroke: var(--sun-light);
+        stroke-width: 22;
+        stroke-linecap: round;
       }
-      .block {
-        display: flex;
-        flex-direction: column;
-        border-inline-start: 1px solid var(--rule);
+      .ink {
+        z-index: 1;
+        fill: none;
+        stroke: var(--pin);
+        stroke-width: 6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
-      dl {
-        display: grid;
-        flex: 1;
-        grid-template-columns: auto minmax(0, 1fr);
+      @media (hover: hover) {
+        .hero {
+          cursor:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg stroke='%231f2a5a' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M3 33l3-11L25 3l8 8L14 30z' fill='%23ffb300'/%3E%3Cpath d='M20 8l8 8 5-5-8-8z' fill='%23d92d1c'/%3E%3Cpath d='M3 33l3-11 8 8z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E")
+              3 33,
+            crosshair;
+        }
       }
-      dt,
-      dd {
+      .bar {
         display: flex;
         align-items: center;
-        min-height: 52px;
-        padding: 10px 18px;
-        border-bottom: 1px solid var(--hairline);
+        gap: 12px;
+        padding-block: 18px;
+        font-size: 22px;
+        font-weight: 800;
       }
-      dt {
-        color: var(--muted);
-        border-inline-end: 1px solid var(--hairline);
-      }
-      dd {
+      .pill {
+        position: relative;
+        z-index: 2;
+        min-height: 46px;
+        padding: 4px 20px;
         font-weight: 700;
-        font-variant-numeric: tabular-nums;
+        background: var(--white);
+        border: 0;
+        border-radius: 99px;
+        transition: transform 200ms var(--bounce);
+      }
+      .pill:hover {
+        transform: rotate(-3deg) scale(1.06);
+      }
+      .bar .pill {
+        margin-inline-start: auto;
+        font-size: 18px;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 20px clamp(20px, 4vw, 60px);
+        align-items: center;
+        padding: clamp(12px, 3vw, 44px) var(--side) 0;
+        margin-inline: calc(var(--side) * -1);
+      }
+      .hero h1,
+      .hero p {
+        user-select: none;
+      }
+      .ring {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .ring svg {
+        position: absolute;
+        inset: -4% -5% -10%;
+        width: 110%;
+        height: 114%;
+        overflow: visible;
+        fill: none;
+        stroke: var(--pin);
+        stroke-width: 6;
+        stroke-linecap: round;
+      }
+      .ring path {
+        vector-effect: non-scaling-stroke;
+        stroke-dasharray: 2400;
+        animation: draw 1300ms 400ms ease-out backwards;
+      }
+      @keyframes draw {
+        from {
+          stroke-dashoffset: 2400;
+        }
+      }
+      .lead {
+        margin-block: 22px 30px;
+        font-size: clamp(20px, 1.9vw, 25px);
+        line-height: 1.45;
       }
       .download {
-        display: flex;
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 12px;
-        min-height: 84px;
-        padding: 16px 20px;
-        font-size: 21px;
-        font-weight: 700;
-        color: var(--on-accent);
+        gap: 14px;
+        min-height: 68px;
+        padding: 10px 34px;
+        font-size: 25px;
+        font-weight: 800;
+        color: var(--white);
         text-decoration: none;
-        background: var(--accent);
-        transition: background var(--quick);
+        background: var(--pin);
+        border-radius: 24px;
+        box-shadow: 0 8px 0 var(--pin-dark);
+        transition:
+          transform 120ms ease-out,
+          box-shadow 120ms ease-out;
       }
       .download:hover {
-        color: var(--on-accent);
-        background: var(--accent-hover);
+        box-shadow: 0 11px 0 var(--pin-dark);
+        transform: translateY(-3px);
       }
       .download:active {
-        background: #fb923c;
+        box-shadow: 0 1px 0 var(--pin-dark);
+        transform: translateY(7px);
       }
       .download svg {
         flex: none;
-        width: 26px;
-        height: 26px;
+        width: 30px;
+        height: 30px;
         fill: none;
         stroke: currentColor;
-        stroke-width: 2.2;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .download:hover svg {
+        animation: drop 500ms var(--bounce);
+      }
+      @keyframes drop {
+        40% {
+          transform: translateY(6px);
+        }
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 22px;
+        margin-top: 24px;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .buddy {
+        position: relative;
+        z-index: 2;
+        justify-self: center;
+        width: min(100%, 440px);
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: 50%;
+        animation: bob 4s ease-in-out infinite;
+      }
+      .buddy img {
+        display: block;
+        width: 100%;
+        height: auto;
+        transition: transform 300ms var(--bounce);
+      }
+      .buddy:hover img {
+        transform: rotate(-5deg);
+      }
+      .buddy.hop img {
+        animation: hop 700ms ease-out;
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-14px) rotate(2deg);
+        }
+      }
+      @keyframes hop {
+        15% {
+          transform: scale(1.1, 0.86) translateY(6%);
+        }
+        45% {
+          transform: scale(0.94, 1.08) translateY(-16%) rotate(12deg);
+        }
+        75% {
+          transform: scale(1.06, 0.94) translateY(2%);
+        }
+      }
+      .invite {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        gap: 8px 16px;
+        align-items: center;
+        min-height: 46px;
+        font-size: 21px;
+        font-weight: 700;
+      }
+      .invite svg {
+        width: 74px;
+        height: 34px;
+        fill: none;
+        stroke: var(--pin);
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .touch {
+        display: none;
+      }
+      @media (hover: none) {
+        .mouse {
+          display: none;
+        }
+        .touch {
+          display: inline;
+        }
+      }
+      .pinned {
+        fill: var(--pin);
+        stroke: var(--white);
+        stroke-width: 3;
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation: land 450ms var(--bounce);
+      }
+      @keyframes land {
+        from {
+          opacity: 0;
+          transform: translateY(-60px) scale(0.6);
+        }
+      }
+
+      /* Coastlines between the coloured parts. */
+      .coast {
+        position: absolute;
+        inset: auto 0 calc(100% - 1px);
+        display: block;
+        width: 100%;
+        height: clamp(34px, 5vw, 76px);
+      }
+
+      /* The magnifier game. */
+      .play {
+        padding-block: clamp(30px, 4vw, 56px) 40px;
+        background: var(--sea);
+      }
+      .play .top {
+        display: flex;
+        gap: 24px;
+        align-items: end;
+        justify-content: space-between;
+      }
+      .play h2 {
+        margin-bottom: 10px;
+      }
+      .play .top p {
+        min-height: 3.2em;
+        font-size: 21px;
+      }
+      .peek {
+        flex: none;
+        width: clamp(110px, 17vw, 210px);
+        height: clamp(74px, 11.5vw, 142px);
+        overflow: hidden;
+      }
+      .peek img {
+        display: block;
+        width: 100%;
+        height: auto;
+        transition: transform 500ms var(--bounce);
+        transform: translateY(12%);
+      }
+      .won .peek img {
+        transform: none;
+      }
+      .window {
+        padding: clamp(6px, 1vw, 12px);
+        background: var(--beret);
+        border-radius: clamp(16px, 2.4vw, 30px);
       }
       .shot {
         position: relative;
         overflow: hidden;
         aspect-ratio: 1280 / 760;
-        background: #24272c;
         cursor: none;
+        background: #24272c;
+        border-radius: clamp(10px, 1.6vw, 20px);
         touch-action: pan-y;
       }
-      .shot:focus-visible {
-        outline-offset: -3px;
-      }
-      .shot img,
-      .cell img {
+      .shot img {
         display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
       }
       .lens {
-        --side: clamp(120px, 21vw, 270px);
+        --size: clamp(120px, 22vw, 280px);
         position: absolute;
-        top: calc(var(--side) / -2);
-        left: calc(var(--side) / -2);
-        width: var(--side);
-        height: var(--side);
-        background-color: #fff;
-        background-repeat: no-repeat;
-        border: 3px solid var(--ink);
-        border-radius: 50%;
-        outline: 2px solid #fff;
-        outline-offset: -5px;
+        top: calc(var(--size) / -2);
+        left: calc(var(--size) / -2);
+        width: var(--size);
+        height: var(--size);
         pointer-events: none;
       }
-      .hint {
-        padding: 12px var(--gap);
-        color: var(--muted);
-        border-block: 1px solid var(--rule);
+      .lens::before {
+        position: absolute;
+        top: 80%;
+        left: 80%;
+        width: 46%;
+        height: 13%;
+        content: '';
+        background: var(--pin);
+        border: 4px solid var(--beret);
+        border-radius: 99px;
+        transform: rotate(45deg);
+        transform-origin: 0 50%;
       }
-      .cells {
+      .glass {
+        position: absolute;
+        inset: 0;
+        background-color: var(--white);
+        background-repeat: no-repeat;
+        border: 4px solid var(--beret);
+        border-radius: 50%;
+        box-shadow:
+          inset 0 0 0 clamp(5px, 0.8vw, 9px) var(--sun),
+          inset 0 0 0 clamp(7px, 1vw, 12px) var(--beret);
+      }
+      .bit {
+        position: fixed;
+        z-index: 9;
+        width: 18px;
+        height: 18px;
+        pointer-events: none;
+        border-radius: 5px;
+      }
+      .bit:nth-child(3n) {
+        border-radius: 50%;
+      }
+
+      /* Features: snapshots on the sea, joined by a dashed route. */
+      .trip {
         display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        padding-block: 40px clamp(90px, 11vw, 160px);
+        background: var(--sea);
       }
-      .cell {
-        display: flex;
-        flex-direction: column;
-        grid-column: span 5;
-        border-bottom: 1px solid var(--rule);
+      .route {
+        position: absolute;
+        inset: 40px var(--side) clamp(90px, 11vw, 160px);
+        width: calc(100% - 2 * var(--side));
+        height: calc(100% - 40px - clamp(90px, 11vw, 160px));
+        overflow: visible;
+        fill: none;
+        stroke: var(--white);
+        stroke-width: 9;
+        stroke-linecap: round;
+        stroke-dasharray: 26 24;
       }
-      .cell.wide {
-        grid-column: span 7;
+      .route path {
+        vector-effect: non-scaling-stroke;
       }
-      .cell:nth-child(even) {
-        border-inline-start: 1px solid var(--rule);
+      [dir='rtl'] .route {
+        transform: scaleX(-1);
       }
-      .cell .words {
-        flex: 1;
-        padding: var(--gap);
-      }
-      .cell p {
-        max-width: 34em;
-        margin-top: 10px;
-        color: var(--muted);
-      }
-      .cell figure {
-        height: clamp(210px, 26vw, 340px);
-        overflow: hidden;
-        border-top: 1px solid var(--hairline);
-      }
-      .cell .whole img {
-        object-fit: contain;
-      }
-      .cell .dark {
+      .stop {
+        position: relative;
         display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(28px, 7vw, 100px);
         align-items: center;
-        background: #4a4f57;
+        padding-block: clamp(28px, 4.4vw, 60px);
       }
-      .cell .dark img {
-        height: auto;
-        max-height: 100%;
-        object-fit: contain;
+      .stop:nth-of-type(even) > :first-child {
+        order: 2;
       }
-      .symbols {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        align-content: center;
-        text-align: center;
+      .stop p {
+        margin-top: 12px;
+        font-size: 21px;
       }
-      .symbols svg {
+      .photo {
+        overflow: hidden;
+        background: var(--white);
+        border: clamp(8px, 1vw, 14px) solid var(--white);
+        border-radius: 28px;
+        transition: transform 350ms var(--bounce);
+        transform: rotate(var(--tilt, -3deg));
+      }
+      .photo:hover {
+        transform: rotate(0) scale(1.03);
+      }
+      .photo img {
         display: block;
         width: 100%;
-        height: 96px;
+        height: auto;
+        border-radius: 16px;
       }
-      .symbols .run {
-        stroke: var(--pipe);
-        stroke-width: 0.45;
+      .photo.dark {
+        padding-block: 26px;
+        background: #4a4f57;
       }
-      .symbols span {
-        padding-inline: 6px;
-      }
-      .install {
+      .stamps {
         display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        border-bottom: 1px solid var(--rule);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
       }
-      .install h2 {
-        grid-column: 1 / -1;
-        padding: var(--gap) var(--gap) 0;
+      .stamp {
+        padding: 12px 8px 8px;
+        font-weight: 700;
+        line-height: 1.4;
+        background: var(--white);
+        border: 0;
+        border-radius: 28px;
+        transition: transform 300ms var(--bounce);
+      }
+      .stamp:hover {
+        transform: scale(1.05);
+      }
+      .stamp:active {
+        transform: scale(0.94);
+      }
+      .stamp:nth-child(1) {
+        background: var(--sun);
+      }
+      .stamp:nth-child(3) {
+        background: var(--land-light);
+      }
+      .stamp:nth-child(4) {
+        color: var(--white);
+        background: var(--pin);
+      }
+      .stamp svg {
+        display: block;
+        width: min(100%, 132px);
+        height: auto;
+        margin-inline: auto;
+        overflow: visible;
+        transition: transform 500ms var(--bounce);
+      }
+
+      /* Installing, on land. */
+      .install {
+        padding-block: clamp(20px, 3vw, 40px) clamp(90px, 11vw, 150px);
+        background: var(--land);
       }
       ol {
         display: grid;
-        grid-column: 1 / -1;
-        grid-template-columns: 1fr 1.8fr 1.2fr;
-        gap: var(--gap);
-        padding: 24px var(--gap) var(--gap);
+        grid-template-columns: 1fr 1.5fr 1fr;
+        gap: clamp(24px, 4vw, 56px);
+        padding: 0;
+        margin-top: clamp(28px, 4vw, 52px);
         list-style: none;
-        counter-reset: step;
       }
-      li {
-        padding-top: 14px;
-        border-top: 2px solid var(--ink);
-        counter-increment: step;
-      }
-      li::before {
+      .marker {
         display: block;
-        font-size: 24px;
-        font-weight: 700;
-        line-height: 1.3;
-        content: counter(step);
+        width: 64px;
+        height: 82px;
+        margin-bottom: 14px;
       }
+      .marker path {
+        fill: var(--pin);
+      }
+      .marker text {
+        font-size: 24px;
+        font-weight: 800;
+        fill: var(--beret);
+        text-anchor: middle;
+      }
+      li:hover .marker {
+        animation: hop 700ms ease-out;
+      }
+
       footer {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
+        gap: 4px 30px;
         align-items: center;
-        gap: 0 28px;
-        padding: 10px var(--gap);
+        padding-block: 20px 30px;
+        color: var(--white);
+        background: var(--beret);
       }
-      footer a:first-of-type {
-        margin-inline-start: auto;
+      footer .download {
+        margin-inline-end: auto;
       }
-      footer a {
+      footer .copy {
+        flex-basis: 100%;
+        margin-top: 18px;
+        font-size: 17px;
+      }
+      footer a:not(.download) {
         display: inline-flex;
         align-items: center;
-        min-height: 44px;
+        min-height: 46px;
       }
-      @media (max-width: 860px) {
-        .hero,
-        .cells {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .cell,
-        .cell.wide {
-          grid-column: auto;
-        }
-        .block {
-          border-block-start: 1px solid var(--rule);
-          border-inline-start: 0;
-        }
-        .cell:nth-child(even) {
-          border-inline-start: 0;
-        }
+      footer :focus-visible {
+        outline-color: var(--sun);
+      }
+
+      @media (max-width: 800px) {
+        .stage,
+        .stop,
         ol {
           grid-template-columns: minmax(0, 1fr);
-          gap: 24px;
+        }
+        .download {
+          gap: 10px;
+          padding-inline: 24px;
+          font-size: 21px;
+        }
+        .buddy {
+          order: -1;
+          width: 210px;
+        }
+        .stop:nth-of-type(even) > :first-child {
+          order: 0;
+        }
+        .trip {
+          grid-auto-rows: auto;
+        }
+        .route {
+          display: none;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        * {
+        *,
+        *::before {
           transition: none !important;
+          animation: none !important;
         }
       }
     </style>
   </head>
   <body>
-    <div class="sheet">
-      <header>
-        <img src="icon.png" alt="" width="44" height="44" />
-        <span data-t="name">PDF Map Editor</span>
-        <button type="button" id="language" lang="ar">العربية</button>
-      </header>
-      <main>
-        <section class="hero">
-          <div class="claim">
-            <h1 data-t="title">Mark up large PDF maps and print them sharp</h1>
-            <p data-t="lead">
-              A Windows app for adding text, arrows, shapes and gas network symbols to PDF maps, in
-              Arabic and English.
+    <main>
+      <section class="hero" id="hero">
+        <svg class="roads" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-40 640C160 520 240 700 420 600S640 380 820 440s240 200 440 90M690 -30c-40 160 60 220 20 330s-160 130-150 270 90 130 80 230M-30 210c150 40 260-60 400-20s220 90 330 60M1010 -20c30 130-70 200-20 320s150 110 250 90" />
+        </svg>
+        <header class="bar" style="padding-inline: 0">
+          <span data-t="name">PDF Map Editor</span>
+          <button type="button" class="pill" id="language" lang="ar">العربية</button>
+        </header>
+        <div class="stage">
+          <div>
+            <h1>
+              <span data-t="title1">Go ahead, draw all over your</span>
+              <span class="ring"
+                ><span data-t="title2">giant maps</span
+                ><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M62 6C28 -3 0 18 1 52s26 49 54 46 47-20 44-52S70 -4 34 9" /></svg
+              ></span>
+            </h1>
+            <p class="lead" data-t="lead">
+              Add notes, arrows, shapes and gas network symbols to any PDF map, in Arabic and English. Then print it
+              as big as you like. It stays sharp.
+            </p>
+            <a class="download" href="https://github.com/MahmoudElshiha/pdf-map-editor/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16" /></svg><span data-t="download">Download for Windows</span></a>
+            <p class="facts" id="facts">
+              <span id="version" data-t="latest">Latest version</span>
+              <span id="size" hidden></span>
+              <span data-t="needs">Windows 10 or 11, 64-bit</span>
             </p>
           </div>
-          <div class="block">
-            <dl>
-              <dt data-t="version">Version</dt>
-              <dd id="version" data-t="latest">Latest</dd>
-              <dt data-t="released">Released</dt>
-              <dd id="released">-</dd>
-              <dt data-t="size">Size</dt>
-              <dd id="size">-</dd>
-              <dt data-t="system">System</dt>
-              <dd data-t="needs">Windows 10 or 11, 64-bit</dd>
-            </dl>
-            <a
-              class="download"
-              href="https://github.com/MahmoudElshiha/pdf-map-editor/releases/latest"
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3v12M6.5 10L12 15.5L17.5 10M4 20.5h16" /></svg
-              ><span data-t="download">Download for Windows</span></a
-            >
+          <button type="button" class="buddy" id="buddy" aria-label="Make the globe hop" data-label="hop">
+            <img src="globe.webp" alt="" width="455" height="447" fetchpriority="high" />
+          </button>
+          <div class="invite">
+            <svg viewBox="0 0 74 34" aria-hidden="true"><path d="M4 26c10-22 18-22 20-8s12 10 18-2 12-8 24-6M57 3l10 7-9 9" /></svg>
+            <span class="mouse" data-t="draw">Try it right here: hold the mouse and scribble.</span>
+            <span class="touch" data-t="tap">Try it right here: tap the yellow map to drop a pin.</span>
+            <button type="button" class="pill" id="erase" data-t="erase" hidden>Wipe it clean</button>
           </div>
-        </section>
-
-        <div class="shot" id="shot" dir="ltr" tabindex="0" role="group" aria-describedby="hint">
-          <img
-            id="picture"
-            src="app-en.webp"
-            width="1280"
-            height="760"
-            fetchpriority="high"
-            alt="The app with a gas network map open. A red box, an arrow and a note in Arabic and English mark a new valve."
-          />
-          <div class="lens" id="lens"></div>
         </div>
-        <p class="hint" id="hint" data-t="try">
-          Try the magnifier: point at the map, tap it, or use the arrow keys.
-        </p>
+        <svg class="ink" id="ink" aria-hidden="true"></svg>
+      </section>
 
-        <div class="cells">
-          <section class="cell wide">
-            <div class="words">
-              <h2 data-t="f1">Prints stay sharp</h2>
-              <p data-t="f1t">
-                Everything you add is exported as vector content, so it stays crisp at any paper
-                size. Your original PDF is never overwritten.
-              </p>
-            </div>
-            <figure>
-              <img
-                src="sharp.webp"
-                width="1200"
-                height="758"
-                loading="lazy"
-                alt="Close-up of a map: a green valve symbol among pipes and plot numbers, all with clean edges."
-                data-alt="a1"
-              />
-            </figure>
-          </section>
-          <section class="cell">
-            <div class="words">
-              <h2 data-t="f2">Arabic that reads correctly</h2>
-              <p data-t="f2t">
-                Write Arabic, English or both on one line. The whole app is available in both
-                languages.
-              </p>
-            </div>
-            <figure class="whole">
-              <img
-                src="arabic.webp"
-                width="900"
-                height="430"
-                loading="lazy"
-                alt="A red note on a map, with an Arabic line above an English one."
-                data-alt="a2"
-              />
-            </figure>
-          </section>
-          <section class="cell">
-            <div class="words">
-              <h2 data-t="f4">Come back to it later</h2>
-              <p data-t="f4t">
-                Save a project to keep your additions editable, and open it again from the recent
-                list.
-              </p>
-            </div>
-            <figure class="dark">
-              <img
-                id="recent"
-                src="recent-en.webp"
-                width="944"
-                height="400"
-                loading="lazy"
-                alt="The list of recent projects in the app."
-                data-alt="a3"
-              />
-            </figure>
-          </section>
-          <section class="cell wide">
-            <div class="words">
-              <h2 data-t="f3">Gas network symbols</h2>
-              <p data-t="f3t">
-                Place valves, reducers, end caps and regulators, and turn them to follow the pipe.
-              </p>
-            </div>
-            <figure class="symbols" dir="ltr">
-              <div>
-                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <path class="run" d="M0 0h20" />
-                  <path
-                    d="M6.95 -2.25L10 -.75L13.05 -2.25V2.25L10 .75L6.95 2.25Z"
-                    fill="currentColor"
-                  /></svg
-                ><span data-t="s1">Valve</span>
-              </div>
-              <div>
-                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <path class="run" d="M0 0h20" />
-                  <path d="M7.95 -2.25L12.05 -.75V.75L7.95 2.25Z" fill="currentColor" /></svg
-                ><span data-t="s2">Reducer</span>
-              </div>
-              <div>
-                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <path class="run" d="M0 0h20" />
-                  <g fill="#fff" stroke="currentColor" stroke-width=".3">
-                    <path d="M5.65 -1.8h8.7v3.6h-8.7z" />
-                    <path d="M5.65 -1.8L14.35 1.8M14.35 -1.8L5.65 1.8" />
-                    <circle cx="10" cy="0" r="1.8" fill="none" />
-                  </g></svg
-                ><span data-t="s4">Regulator</span>
-              </div>
-              <div>
-                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <path class="run" d="M0 0h10" />
-                  <path d="M9.4 -2.55a2.55 2.55 0 0 1 0 5.1z" fill="currentColor" /></svg
-                ><span data-t="s3">End cap</span>
-              </div>
-            </figure>
-          </section>
+      <section class="play" id="play">
+        <svg class="coast" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#5cc8f5" d="M0 70V38c90-34 170-30 260-6s150 26 250-6 190-36 300-4 150 34 240 8 110-22 150-12V70z" /></svg>
+        <div class="top">
+          <div>
+            <h2 data-t="game">Can you find the new valve?</h2>
+            <p id="hint" aria-live="polite">Move the magnifier over the map. Tapping and the arrow keys work too.</p>
+          </div>
+          <div class="peek"><img src="globe.webp" alt="" width="455" height="447" /></div>
         </div>
+        <div class="window">
+          <div class="shot" id="shot" dir="ltr" tabindex="0" role="group" aria-describedby="hint">
+            <img
+              id="picture"
+              src="app-en.webp"
+              width="1280"
+              height="760"
+              alt="The app with a gas network map open. A red box, an arrow and a note in Arabic and English mark a new valve."
+            />
+            <div class="lens" id="lens"><div class="glass" id="glass"></div></div>
+          </div>
+        </div>
+      </section>
 
-        <section class="install">
-          <h2 data-t="install">Installing the app</h2>
-          <ol>
-            <li data-t="i1">Download the installer and open it.</li>
-            <li data-t="i2">
-              Windows may say it protected your PC, because the installer is not signed by a
-              registered publisher. If you downloaded it from this page, choose “More info”, then
-              “Run anyway”.
-            </li>
-            <li data-t="i3">The app opens when it is installed. After that it updates itself.</li>
-          </ol>
-        </section>
-      </main>
-      <footer>
-        <span dir="ltr">© 2026 Mahmoud Elshiha</span>
-        <a href="https://github.com/MahmoudElshiha/pdf-map-editor/releases" data-t="versions"
-          >All versions</a
-        >
-        <a href="https://github.com/MahmoudElshiha/pdf-map-editor/issues" data-t="problem"
-          >Report a problem</a
-        >
-      </footer>
-    </div>
+      <section class="trip">
+        <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M24 12C24 30 76 20 76 37C76 53 14 47 14 60M36 64C36 78 76 72 76 87" />
+        </svg>
+        <article class="stop">
+          <div class="photo">
+            <img src="sharp.webp" width="1200" height="758" loading="lazy" data-alt="a1" alt="Close-up of a map: a green valve symbol among pipes and plot numbers, all with clean edges." />
+          </div>
+          <div>
+            <h3 data-t="f1">Zoom in. Zoom in more. Still sharp.</h3>
+            <p data-t="f1t">
+              Everything you add is exported as vector content, so it prints crisp at any paper size. Your original
+              PDF is never overwritten.
+            </p>
+          </div>
+        </article>
+        <article class="stop">
+          <div class="photo" style="--tilt: 3deg">
+            <img src="arabic.webp" width="900" height="430" loading="lazy" data-alt="a2" alt="A red note on a map, with an Arabic line above an English one." />
+          </div>
+          <div>
+            <h3 data-t="f2">Speaks Arabic and English</h3>
+            <p data-t="f2t">
+              Write either one, or mix both on the same line. The letters join up properly, and the whole app comes in
+              both languages.
+            </p>
+          </div>
+        </article>
+        <article class="stop">
+          <div class="stamps" dir="ltr"><button type="button" class="stamp"><svg viewBox="4.5 -4 11 8" aria-hidden="true"><path d="M6.95 -2.25L10 -.75L13.05 -2.25V2.25L10 .75L6.95 2.25Z" fill="currentColor" /></svg><span data-t="s1">Valve</span></button><button type="button" class="stamp"><svg viewBox="4.5 -4 11 8" aria-hidden="true"><path d="M7.95 -2.25L12.05 -.75V.75L7.95 2.25Z" fill="currentColor" /></svg><span data-t="s2">Reducer</span></button><button type="button" class="stamp"><svg viewBox="4.5 -4 11 8" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".4" stroke-linejoin="round"><path d="M5.65 -1.8h8.7v3.6h-8.7zM5.65 -1.8L14.35 1.8M14.35 -1.8L5.65 1.8" /><circle cx="10" cy="0" r="1.8" /></g></svg><span data-t="s4">Regulator</span></button><button type="button" class="stamp"><svg viewBox="4.5 -4 11 8" aria-hidden="true"><path d="M8.7 -2.55a2.55 2.55 0 0 1 0 5.1z" fill="currentColor" /></svg><span data-t="s3">End cap</span></button></div>
+          <div>
+            <h3 data-t="f3">Give the symbols a spin</h3>
+            <p data-t="f3t">
+              Valves, reducers, regulators and end caps are ready to place. Turn them to follow the pipe. Go on, click
+              one.
+            </p>
+          </div>
+        </article>
+        <article class="stop">
+          <div class="photo dark" style="--tilt: 2deg">
+            <img id="recent" src="recent-en.webp" width="944" height="400" loading="lazy" data-alt="a3" alt="The list of recent projects in the app." />
+          </div>
+          <div>
+            <h3 data-t="f4">Stop for tea, carry on later</h3>
+            <p data-t="f4t">Save your project and everything you added stays editable. It will be waiting in your recent list.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="install">
+        <svg class="coast" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#7ed957" d="M0 70V30c70 14 130 30 220 10S380 2 480 14s140 40 250 30 150-44 260-36 130 34 210 24V70z" /></svg>
+        <h2 data-t="install">Three steps and you’re drawing</h2>
+        <ol>
+          <li><svg class="marker" viewBox="0 0 64 82" aria-hidden="true"><path d="M32 2a30 30 0 0 0-30 30c0 21 22 32 30 48 8-16 30-27 30-48a30 30 0 0 0-30-30z" /><circle cx="32" cy="31" r="18" fill="#fff" /><text x="32" y="39.5">1</text></svg><p data-t="i1">Download the installer and open it.</p></li>
+          <li><svg class="marker" viewBox="0 0 64 82" aria-hidden="true"><path d="M32 2a30 30 0 0 0-30 30c0 21 22 32 30 48 8-16 30-27 30-48a30 30 0 0 0-30-30z" /><circle cx="32" cy="31" r="18" fill="#fff" /><text x="32" y="39.5">2</text></svg><p data-t="i2">Windows may say it protected your PC, because the installer is not signed by a registered publisher. If you downloaded it from this page, choose “More info”, then “Run anyway”.</p></li>
+          <li><svg class="marker" viewBox="0 0 64 82" aria-hidden="true"><path d="M32 2a30 30 0 0 0-30 30c0 21 22 32 30 48 8-16 30-27 30-48a30 30 0 0 0-30-30z" /><circle cx="32" cy="31" r="18" fill="#fff" /><text x="32" y="39.5">3</text></svg><p data-t="i3">The app opens by itself. After that, it keeps itself up to date.</p></li>
+        </ol>
+      </section>
+    </main>
+    <footer>
+      <svg class="coast" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#1f2a5a" d="M0 70V44c120-30 200-40 330-18s180 34 300 10 170-32 290-14 170 30 280 6V70z" /></svg>
+      <a class="download" href="https://github.com/MahmoudElshiha/pdf-map-editor/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16" /></svg><span data-t="download">Download for Windows</span></a>
+      <a href="https://github.com/MahmoudElshiha/pdf-map-editor/releases" data-t="versions">All versions</a>
+      <a href="https://github.com/MahmoudElshiha/pdf-map-editor/issues" data-t="problem">Report a problem</a>
+      <span class="copy"><bdi>© 2026 Mahmoud Elshiha</bdi></span>
+    </footer>
 
     <script>
       const arabic = {
@@ -552,17 +795,21 @@
         picture:
           'التطبيق وبه خريطة شبكة غاز مفتوحة، ومربع أحمر وسهم وملاحظة بالعربية والإنجليزية تشير إلى محبس جديد.',
         name: 'محرر خرائط PDF',
-        title: 'أضف ملاحظاتك إلى خرائط PDF الكبيرة واطبعها بوضوح',
-        lead: 'تطبيق لنظام ويندوز لإضافة النصوص والأسهم والأشكال ورموز شبكات الغاز إلى خرائط PDF، بالعربية والإنجليزية.',
+        title1: 'ارسم براحتك على',
+        title2: 'خرائطك الكبيرة',
+        lead: 'أضف الملاحظات والأسهم والأشكال ورموز شبكات الغاز إلى أي خريطة PDF، بالعربية والإنجليزية. ثم اطبعها بأي حجم تريده، وستبقى واضحة.',
         download: 'تنزيل لنظام ويندوز',
         needs: 'ويندوز 10 أو 11، إصدار 64 بت',
         version: 'الإصدار',
-        latest: 'الأحدث',
-        released: 'تاريخ الإصدار',
-        size: 'الحجم',
-        system: 'النظام',
+        latest: 'أحدث إصدار',
         megabytes: 'ميجابايت',
-        try: 'جرّب العدسة: مرر المؤشر فوق الخريطة، أو المسها، أو استخدم مفاتيح الأسهم.',
+        hop: 'اجعل الكرة الأرضية تقفز',
+        draw: 'جرّب هنا: اضغط زر الماوس وارسم.',
+        tap: 'جرّب هنا: المس الخريطة الصفراء لتضع دبوسًا.',
+        erase: 'امسح الرسم',
+        game: 'هل يمكنك العثور على المحبس الجديد؟',
+        hint: 'حرّك العدسة فوق الخريطة. يمكنك أيضًا اللمس أو استخدام مفاتيح الأسهم.',
+        found: 'أحسنت، وجدته! العدسة موجودة في التطبيق أيضًا: اضغط M.',
         s1: 'محبس',
         s2: 'مسلوب',
         s3: 'طبة نهاية',
@@ -570,18 +817,18 @@
         a1: 'صورة مقربة لخريطة: رمز محبس أخضر بين المواسير وأرقام القطع، وكلها بحواف واضحة.',
         a2: 'ملاحظة حمراء على خريطة، بسطر عربي فوق سطر إنجليزي.',
         a3: 'قائمة المشاريع الأخيرة في التطبيق.',
-        f1: 'طباعة واضحة دائمًا',
-        f1t: 'يُصدَّر كل ما تضيفه كرسم متجهي، فيبقى واضحًا على أي مقاس ورق. ولا يتم استبدال ملف PDF الأصلي أبدًا.',
-        f2: 'عربية تُكتب بشكل صحيح',
-        f2t: 'اكتب بالعربية أو الإنجليزية أو بكلتيهما في سطر واحد. والتطبيق كله متاح باللغتين.',
-        f3: 'رموز شبكات الغاز',
-        f3t: 'ضع المحابس والمساليب وطبات النهاية والمنظمات، ودوّرها لتتبع اتجاه الماسورة.',
-        f4: 'أكمل عملك لاحقًا',
-        f4t: 'احفظ المشروع لتبقى إضافاتك قابلة للتعديل، وافتحه مرة أخرى من قائمة المشاريع الأخيرة.',
-        install: 'تثبيت التطبيق',
+        f1: 'قرّب، ثم قرّب أكثر. ما زالت واضحة!',
+        f1t: 'يُصدَّر كل ما تضيفه كرسم متجهي، فيُطبع واضحًا على أي مقاس ورق. ولا يتم استبدال ملف PDF الأصلي أبدًا.',
+        f2: 'يتحدث العربية والإنجليزية',
+        f2t: 'اكتب بأي منهما، أو اجمع بينهما في سطر واحد. تتصل الحروف بشكل صحيح، والتطبيق كله متاح باللغتين.',
+        f3: 'لفّ الرموز كما تحب',
+        f3t: 'المحابس والمساليب والمنظمات وطبات النهاية جاهزة. دوّرها لتتبع اتجاه الماسورة. هيا، اضغط على أحدها.',
+        f4: 'خذ استراحة شاي وأكمل لاحقًا',
+        f4t: 'احفظ مشروعك وستبقى كل إضافاتك قابلة للتعديل، وستجده في انتظارك في قائمة المشاريع الأخيرة.',
+        install: 'ثلاث خطوات وتبدأ الرسم',
         i1: 'نزّل ملف التثبيت وافتحه.',
         i2: 'قد يعرض ويندوز رسالة بأنه قام بحماية الكمبيوتر، لأن ملف التثبيت غير موقّع من ناشر مسجل. إذا نزّلته من هذه الصفحة، فاختر «مزيد من المعلومات» ثم «التشغيل على أي حال».',
-        i3: 'يفتح التطبيق بعد التثبيت، ثم يحدّث نفسه تلقائيًا.',
+        i3: 'يفتح التطبيق وحده، وبعدها يحدّث نفسه تلقائيًا.',
         versions: 'كل الإصدارات',
         problem: 'الإبلاغ عن مشكلة'
       }
@@ -589,39 +836,141 @@
       const texts = [...document.querySelectorAll('[data-t]')]
       const picture = $('picture')
       const pictures = [...document.querySelectorAll('[data-alt]')]
-      const english = { page: document.title, picture: picture.alt, megabytes: 'MB' }
-      for (const element of texts) english[element.dataset.t] = element.textContent
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const english = {
+        page: document.title,
+        picture: picture.alt,
+        version: 'Version',
+        megabytes: 'MB',
+        hop: $('buddy').getAttribute('aria-label'),
+        hint: $('hint').textContent,
+        found: 'You found it! The app has this magnifier too: press M.'
+      }
+      for (const element of texts)
+        english[element.dataset.t] = element.textContent.replace(/\s+/g, ' ').trim()
       for (const element of pictures) english[element.dataset.alt] = element.alt
 
       let language = 'en'
       let release = null
+      let won = false
+      const words = () => (language === 'ar' ? arabic : english)
 
       function showRelease() {
         if (!release) return
-        const words = language === 'ar' ? arabic : english
-        const locale = language === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'
-        $('version').textContent = release.version
-        $('released').textContent = release.date.toLocaleDateString(locale, { dateStyle: 'long' })
-        $('size').textContent = `${release.size} ${words.megabytes}`
+        $('version').textContent = `${words().version} ${release.version}`
+        $('size').textContent = `${release.size} ${words().megabytes}`
+        $('size').hidden = false
+      }
+
+      // Drawing on the yellow map. Touch drops pins instead, so that swiping still scrolls.
+      const hero = $('hero')
+      const ink = $('ink')
+      let line = null
+      const place = (event) => {
+        const box = hero.getBoundingClientRect()
+        return [Math.round(event.clientX - box.left), Math.round(event.clientY - box.top)]
+      }
+      const add = (attributes) => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        for (const [name, value] of Object.entries(attributes)) path.setAttribute(name, value)
+        ink.append(path)
+        $('erase').hidden = false
+        return path
+      }
+      hero.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'touch' || event.button !== 0) return
+        if (event.target.closest('a, button')) return
+        event.preventDefault()
+        hero.setPointerCapture(event.pointerId)
+        const start = place(event).join(' ')
+        line = add({ d: `M${start}L${start}` })
+      })
+      hero.addEventListener('pointermove', (event) => {
+        if (line) line.setAttribute('d', `${line.getAttribute('d')}L${place(event).join(' ')}`)
+      })
+      for (const end of ['pointerup', 'pointercancel'])
+        hero.addEventListener(end, () => {
+          line = null
+        })
+      hero.addEventListener('click', (event) => {
+        if (event.pointerType !== 'touch' || event.target.closest('a, button')) return
+        const [x, y] = place(event)
+        add({
+          class: 'pinned',
+          'fill-rule': 'evenodd',
+          d: `M${x} ${y}c-5-13-20-20-20-35a20 20 0 0 1 40 0c0 15-15 22-20 35zm-7-35a7 7 0 1 0 14 0a7 7 0 1 0-14 0z`
+        })
+      })
+      $('erase').addEventListener('click', () => {
+        ink.replaceChildren()
+        $('erase').hidden = true
+      })
+      $('buddy').addEventListener('click', () => {
+        $('buddy').classList.remove('hop')
+        void $('buddy').offsetWidth
+        $('buddy').classList.add('hop')
+      })
+      for (const stamp of document.querySelectorAll('.stamp')) {
+        let turns = 0
+        stamp.addEventListener('click', () => {
+          turns += 1
+          stamp.firstElementChild.style.transform = `rotate(${turns * 90}deg)`
+        })
       }
 
       const shot = $('shot')
       const lens = $('lens')
+      const glass = $('glass')
       const POWER = 2.6
-      // Where the lens waits, as a part of the picture: on the new valve.
-      const rest = { en: { x: 0.346, y: 0.381 }, ar: { x: 0.459, y: 0.381 } }
-      let spot = { ...rest.en }
+      // Places as a part of the picture.
+      const start = { x: 0.7, y: 0.66 }
+      const valve = { en: { x: 0.346, y: 0.381 }, ar: { x: 0.459, y: 0.381 } }
+      let spot = { ...start }
       let large = false
 
       function showLens() {
         const { clientWidth: width, clientHeight: height } = shot
         const [x, y] = [spot.x * width, spot.y * height]
-        const middle = lens.clientWidth / 2
+        const middle = glass.clientWidth / 2
         const small = `url(app-${language}.webp)`
-        lens.style.backgroundImage = large ? `url(app-${language}-large.webp), ${small}` : small
-        lens.style.backgroundSize = `${width * POWER}px ${height * POWER}px`
-        lens.style.backgroundPosition = `${middle - x * POWER}px ${middle - y * POWER}px`
+        glass.style.backgroundImage = large ? `url(app-${language}-large.webp), ${small}` : small
+        glass.style.backgroundSize = `${width * POWER}px ${height * POWER}px`
+        glass.style.backgroundPosition = `${middle - x * POWER}px ${middle - y * POWER}px`
         lens.style.transform = `translate(${x}px, ${y}px)`
+      }
+
+      function celebrate() {
+        const box = lens.getBoundingClientRect()
+        const colours = ['#ffc928', '#d92d1c', '#7ed957', '#fff', '#1f2a5a']
+        for (let i = 0; i < 36; i++) {
+          const bit = document.createElement('i')
+          bit.className = 'bit'
+          bit.style.left = `${box.left + box.width / 2}px`
+          bit.style.top = `${box.top + box.height / 2}px`
+          bit.style.background = colours[i % colours.length]
+          document.body.append(bit)
+          const angle = (i / 36) * Math.PI * 2
+          const far = 140 + Math.random() * 200
+          const [x, y] = [Math.cos(angle) * far, Math.sin(angle) * far]
+          bit.animate(
+            [
+              { transform: 'scale(0.4)' },
+              { transform: `translate(${x}px, ${y}px) rotate(260deg)`, opacity: 1, offset: 0.5 },
+              { transform: `translate(${x * 1.15}px, ${y + 220}px) rotate(620deg)`, opacity: 0 }
+            ],
+            { duration: 1100 + Math.random() * 500, easing: 'ease-out' }
+          ).onfinish = () => bit.remove()
+        }
+      }
+
+      function look() {
+        showLens()
+        const target = valve[language]
+        if (won || Math.hypot(spot.x - target.x, (spot.y - target.y) * 0.6) > 0.035) return
+        won = true
+        $('play').classList.add('won')
+        $('hint').textContent = words().found
+        if (!calm) celebrate()
       }
 
       function follow(event) {
@@ -630,21 +979,21 @@
           x: (event.clientX - box.left) / box.width,
           y: (event.clientY - box.top) / box.height
         }
-        showLens()
+        look()
       }
 
       function setLanguage(next) {
         language = next
-        const words = next === 'ar' ? arabic : english
         document.documentElement.lang = next
         document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr'
-        document.title = words.page
-        for (const element of texts) element.textContent = words[element.dataset.t]
+        document.title = words().page
+        for (const element of texts) element.textContent = words()[element.dataset.t]
         picture.src = `app-${next}.webp`
-        picture.alt = words.picture
-        for (const element of pictures) element.alt = words[element.dataset.alt]
+        picture.alt = words().picture
+        for (const element of pictures) element.alt = words()[element.dataset.alt]
         $('recent').src = `recent-${next}.webp`
-        spot = { ...rest[next] }
+        $('buddy').setAttribute('aria-label', words().hop)
+        $('hint').textContent = won ? words().found : words().hint
         showLens()
         $('language').textContent = next === 'ar' ? 'English' : 'العربية'
         $('language').lang = next === 'ar' ? 'en' : 'ar'
@@ -671,13 +1020,13 @@
       // Link straight to the newest installer. Without an answer, the button opens the release page.
       fetch('https://api.github.com/repos/MahmoudElshiha/pdf-map-editor/releases/latest')
         .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-        .then(({ tag_name, published_at, assets }) => {
+        .then(({ tag_name, assets }) => {
           const installer = assets.find((asset) => asset.name.endsWith('-setup.exe'))
           if (!installer) return
-          document.querySelector('.download').href = installer.browser_download_url
+          for (const link of document.querySelectorAll('.download'))
+            link.href = installer.browser_download_url
           release = {
             version: tag_name.replace(/^v/, ''),
-            date: new Date(published_at),
             size: Math.round(installer.size / 2 ** 20)
           }
           showRelease()
@@ -686,11 +1035,6 @@
 
       shot.addEventListener('pointermove', follow)
       shot.addEventListener('pointerdown', follow)
-      shot.addEventListener('pointerleave', (event) => {
-        if (event.pointerType === 'touch') return
-        spot = { ...rest[language] }
-        showLens()
-      })
       shot.addEventListener('keydown', (event) => {
         const step = {
           ArrowLeft: [-1, 0],
@@ -702,7 +1046,7 @@
         event.preventDefault()
         spot.x = Math.min(1, Math.max(0, spot.x + step[0] * 0.02))
         spot.y = Math.min(1, Math.max(0, spot.y + step[1] * 0.03))
-        showLens()
+        look()
       })
       new ResizeObserver(showLens).observe(shot)
       // The large picture can wait until the page itself is ready.
