@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDF Map Editor - download for Windows</title>
+    <meta
+      name="description"
+      content="A Windows app for adding text, arrows, shapes and gas network symbols to large PDF maps, in Arabic and English."
+    />
+    <meta property="og:title" content="PDF Map Editor" />
+    <meta
+      property="og:description"
+      content="Mark up large PDF maps on Windows and print them sharp. In Arabic and English."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mahmoudelshiha.github.io/pdf-map-editor/" />
+    <meta property="og:image" content="https://mahmoudelshiha.github.io/pdf-map-editor/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f8fafc" />
+    <link rel="icon" href="icon.png" />
+    <link
+      rel="preload"
+      href="fonts/IBMPlexSansArabic-Bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: Plex;
+        src: url('fonts/IBMPlexSansArabic-Regular.ttf');
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Plex;
+        font-weight: 700;
+        src: url('fonts/IBMPlexSansArabic-Bold.ttf');
+        font-display: swap;
+      }
+      /* The page is laid out as a drawing sheet: a frame, ruled cells and a title block. */
+      :root {
+        color-scheme: light;
+        --paper: #f8fafc;
+        --card: #fff;
+        --ink: #1e293b;
+        --muted: #475569;
+        --rule: #64748b;
+        --hairline: #cbd5e1;
+        --accent: #ea580c;
+        --accent-hover: #f97316;
+        --on-accent: #000;
+        --pipe: #1d4ed8;
+        --gap: clamp(20px, 3.4vw, 48px);
+        --quick: 180ms ease-out;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        padding: clamp(8px, 1.6vw, 24px);
+        font:
+          17px/1.65 Plex,
+          'Segoe UI',
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+        transition: color var(--quick);
+      }
+      a:hover {
+        color: #b33f05;
+      }
+      :focus-visible {
+        outline: 3px solid var(--pipe);
+        outline-offset: 3px;
+      }
+      h1,
+      h2 {
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+      [lang='ar'] :is(h1, h2) {
+        line-height: 1.4;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 76px);
+      }
+      h2 {
+        font-size: clamp(24px, 2.6vw, 34px);
+      }
+      .sheet {
+        max-width: 1360px;
+        margin-inline: auto;
+        background: var(--card);
+        border: 2px solid var(--ink);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px var(--gap);
+        font-weight: 700;
+        border-bottom: 1px solid var(--rule);
+      }
+      header img {
+        display: block;
+      }
+      header button {
+        min-width: 44px;
+        min-height: 44px;
+        margin-inline-start: auto;
+        padding: 6px 16px;
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 1px solid var(--rule);
+        cursor: pointer;
+        transition: background var(--quick);
+      }
+      header button:hover {
+        background: #e2e8f0;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(330px, 400px);
+        border-bottom: 1px solid var(--rule);
+      }
+      .claim {
+        align-self: center;
+        padding: clamp(32px, 5vw, 72px) var(--gap);
+      }
+      .claim p {
+        max-width: 34em;
+        margin-top: 20px;
+        font-size: 19px;
+        color: var(--muted);
+      }
+      .block {
+        display: flex;
+        flex-direction: column;
+        border-inline-start: 1px solid var(--rule);
+      }
+      dl {
+        display: grid;
+        flex: 1;
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+      dt,
+      dd {
+        display: flex;
+        align-items: center;
+        min-height: 52px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      dt {
+        color: var(--muted);
+        border-inline-end: 1px solid var(--hairline);
+      }
+      dd {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .download {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 84px;
+        padding: 16px 20px;
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--on-accent);
+        text-decoration: none;
+        background: var(--accent);
+        transition: background var(--quick);
+      }
+      .download:hover {
+        color: var(--on-accent);
+        background: var(--accent-hover);
+      }
+      .download:active {
+        background: #fb923c;
+      }
+      .download svg {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+      }
+      .shot {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 1280 / 760;
+        background: #24272c;
+        cursor: none;
+        touch-action: pan-y;
+      }
+      .shot:focus-visible {
+        outline-offset: -3px;
+      }
+      .shot img,
+      .cell img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .lens {
+        --side: clamp(120px, 21vw, 270px);
+        position: absolute;
+        top: calc(var(--side) / -2);
+        left: calc(var(--side) / -2);
+        width: var(--side);
+        height: var(--side);
+        background-color: #fff;
+        background-repeat: no-repeat;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        outline: 2px solid #fff;
+        outline-offset: -5px;
+        pointer-events: none;
+      }
+      .hint {
+        padding: 12px var(--gap);
+        color: var(--muted);
+        border-block: 1px solid var(--rule);
+      }
+      .cells {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .cell {
+        display: flex;
+        flex-direction: column;
+        grid-column: span 5;
+        border-bottom: 1px solid var(--rule);
+      }
+      .cell.wide {
+        grid-column: span 7;
+      }
+      .cell:nth-child(even) {
+        border-inline-start: 1px solid var(--rule);
+      }
+      .cell .words {
+        flex: 1;
+        padding: var(--gap);
+      }
+      .cell p {
+        max-width: 34em;
+        margin-top: 10px;
+        color: var(--muted);
+      }
+      .cell figure {
+        height: clamp(210px, 26vw, 340px);
+        overflow: hidden;
+        border-top: 1px solid var(--hairline);
+      }
+      .cell .whole img {
+        object-fit: contain;
+      }
+      .cell .dark {
+        display: grid;
+        align-items: center;
+        background: #4a4f57;
+      }
+      .cell .dark img {
+        height: auto;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      .symbols {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-content: center;
+        text-align: center;
+      }
+      .symbols svg {
+        display: block;
+        width: 100%;
+        height: 96px;
+      }
+      .symbols .run {
+        stroke: var(--pipe);
+        stroke-width: 0.45;
+      }
+      .symbols span {
+        padding-inline: 6px;
+      }
+      .install {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        border-bottom: 1px solid var(--rule);
+      }
+      .install h2 {
+        grid-column: 1 / -1;
+        padding: var(--gap) var(--gap) 0;
+      }
+      ol {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1.8fr 1.2fr;
+        gap: var(--gap);
+        padding: 24px var(--gap) var(--gap);
+        list-style: none;
+        counter-reset: step;
+      }
+      li {
+        padding-top: 14px;
+        border-top: 2px solid var(--ink);
+        counter-increment: step;
+      }
+      li::before {
+        display: block;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.3;
+        content: counter(step);
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 28px;
+        padding: 10px var(--gap);
+      }
+      footer a:first-of-type {
+        margin-inline-start: auto;
+      }
+      footer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      @media (max-width: 860px) {
+        .hero,
+        .cells {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .cell,
+        .cell.wide {
+          grid-column: auto;
+        }
+        .block {
+          border-block-start: 1px solid var(--rule);
+          border-inline-start: 0;
+        }
+        .cell:nth-child(even) {
+          border-inline-start: 0;
+        }
+        ol {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <header>
+        <img src="icon.png" alt="" width="44" height="44" />
+        <span data-t="name">PDF Map Editor</span>
+        <button type="button" id="language" lang="ar">العربية</button>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="claim">
+            <h1 data-t="title">Mark up large PDF maps and print them sharp</h1>
+            <p data-t="lead">
+              A Windows app for adding text, arrows, shapes and gas network symbols to PDF maps, in
+              Arabic and English.
+            </p>
+          </div>
+          <div class="block">
+            <dl>
+              <dt data-t="version">Version</dt>
+              <dd id="version" data-t="latest">Latest</dd>
+              <dt data-t="released">Released</dt>
+              <dd id="released">-</dd>
+              <dt data-t="size">Size</dt>
+              <dd id="size">-</dd>
+              <dt data-t="system">System</dt>
+              <dd data-t="needs">Windows 10 or 11, 64-bit</dd>
+            </dl>
+            <a
+              class="download"
+              href="https://github.com/MahmoudElshiha/pdf-map-editor/releases/latest"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12M6.5 10L12 15.5L17.5 10M4 20.5h16" /></svg
+              ><span data-t="download">Download for Windows</span></a
+            >
+          </div>
+        </section>
+
+        <div class="shot" id="shot" dir="ltr" tabindex="0" role="group" aria-describedby="hint">
+          <img
+            id="picture"
+            src="app-en.webp"
+            width="1280"
+            height="760"
+            fetchpriority="high"
+            alt="The app with a gas network map open. A red box, an arrow and a note in Arabic and English mark a new valve."
+          />
+          <div class="lens" id="lens"></div>
+        </div>
+        <p class="hint" id="hint" data-t="try">
+          Try the magnifier: point at the map, tap it, or use the arrow keys.
+        </p>
+
+        <div class="cells">
+          <section class="cell wide">
+            <div class="words">
+              <h2 data-t="f1">Prints stay sharp</h2>
+              <p data-t="f1t">
+                Everything you add is exported as vector content, so it stays crisp at any paper
+                size. Your original PDF is never overwritten.
+              </p>
+            </div>
+            <figure>
+              <img
+                src="sharp.webp"
+                width="1200"
+                height="758"
+                loading="lazy"
+                alt="Close-up of a map: a green valve symbol among pipes and plot numbers, all with clean edges."
+                data-alt="a1"
+              />
+            </figure>
+          </section>
+          <section class="cell">
+            <div class="words">
+              <h2 data-t="f2">Arabic that reads correctly</h2>
+              <p data-t="f2t">
+                Write Arabic, English or both on one line. The whole app is available in both
+                languages.
+              </p>
+            </div>
+            <figure class="whole">
+              <img
+                src="arabic.webp"
+                width="900"
+                height="430"
+                loading="lazy"
+                alt="A red note on a map, with an Arabic line above an English one."
+                data-alt="a2"
+              />
+            </figure>
+          </section>
+          <section class="cell">
+            <div class="words">
+              <h2 data-t="f4">Come back to it later</h2>
+              <p data-t="f4t">
+                Save a project to keep your additions editable, and open it again from the recent
+                list.
+              </p>
+            </div>
+            <figure class="dark">
+              <img
+                id="recent"
+                src="recent-en.webp"
+                width="944"
+                height="400"
+                loading="lazy"
+                alt="The list of recent projects in the app."
+                data-alt="a3"
+              />
+            </figure>
+          </section>
+          <section class="cell wide">
+            <div class="words">
+              <h2 data-t="f3">Gas network symbols</h2>
+              <p data-t="f3t">
+                Place valves, reducers, end caps and regulators, and turn them to follow the pipe.
+              </p>
+            </div>
+            <figure class="symbols" dir="ltr">
+              <div>
+                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path class="run" d="M0 0h20" />
+                  <path
+                    d="M6.95 -2.25L10 -.75L13.05 -2.25V2.25L10 .75L6.95 2.25Z"
+                    fill="currentColor"
+                  /></svg
+                ><span data-t="s1">Valve</span>
+              </div>
+              <div>
+                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path class="run" d="M0 0h20" />
+                  <path d="M7.95 -2.25L12.05 -.75V.75L7.95 2.25Z" fill="currentColor" /></svg
+                ><span data-t="s2">Reducer</span>
+              </div>
+              <div>
+                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path class="run" d="M0 0h20" />
+                  <g fill="#fff" stroke="currentColor" stroke-width=".3">
+                    <path d="M5.65 -1.8h8.7v3.6h-8.7z" />
+                    <path d="M5.65 -1.8L14.35 1.8M14.35 -1.8L5.65 1.8" />
+                    <circle cx="10" cy="0" r="1.8" fill="none" />
+                  </g></svg
+                ><span data-t="s4">Regulator</span>
+              </div>
+              <div>
+                <svg viewBox="0 -5 20 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <path class="run" d="M0 0h10" />
+                  <path d="M9.4 -2.55a2.55 2.55 0 0 1 0 5.1z" fill="currentColor" /></svg
+                ><span data-t="s3">End cap</span>
+              </div>
+            </figure>
+          </section>
+        </div>
+
+        <section class="install">
+          <h2 data-t="install">Installing the app</h2>
+          <ol>
+            <li data-t="i1">Download the installer and open it.</li>
+            <li data-t="i2">
+              Windows may say it protected your PC, because the installer is not signed by a
+              registered publisher. If you downloaded it from this page, choose “More info”, then
+              “Run anyway”.
+            </li>
+            <li data-t="i3">The app opens when it is installed. After that it updates itself.</li>
+          </ol>
+        </section>
+      </main>
+      <footer>
+        <span dir="ltr">© 2026 Mahmoud Elshiha</span>
+        <a href="https://github.com/MahmoudElshiha/pdf-map-editor/releases" data-t="versions"
+          >All versions</a
+        >
+        <a href="https://github.com/MahmoudElshiha/pdf-map-editor/issues" data-t="problem"
+          >Report a problem</a
+        >
+      </footer>
+    </div>
+
+    <script>
+      const arabic = {
+        page: 'محرر خرائط PDF - تنزيل لنظام ويندوز',
+        picture:
+          'التطبيق وبه خريطة شبكة غاز مفتوحة، ومربع أحمر وسهم وملاحظة بالعربية والإنجليزية تشير إلى محبس جديد.',
+        name: 'محرر خرائط PDF',
+        title: 'أضف ملاحظاتك إلى خرائط PDF الكبيرة واطبعها بوضوح',
+        lead: 'تطبيق لنظام ويندوز لإضافة النصوص والأسهم والأشكال ورموز شبكات الغاز إلى خرائط PDF، بالعربية والإنجليزية.',
+        download: 'تنزيل لنظام ويندوز',
+        needs: 'ويندوز 10 أو 11، إصدار 64 بت',
+        version: 'الإصدار',
+        latest: 'الأحدث',
+        released: 'تاريخ الإصدار',
+        size: 'الحجم',
+        system: 'النظام',
+        megabytes: 'ميجابايت',
+        try: 'جرّب العدسة: مرر المؤشر فوق الخريطة، أو المسها، أو استخدم مفاتيح الأسهم.',
+        s1: 'محبس',
+        s2: 'مسلوب',
+        s3: 'طبة نهاية',
+        s4: 'منظم',
+        a1: 'صورة مقربة لخريطة: رمز محبس أخضر بين المواسير وأرقام القطع، وكلها بحواف واضحة.',
+        a2: 'ملاحظة حمراء على خريطة، بسطر عربي فوق سطر إنجليزي.',
+        a3: 'قائمة المشاريع الأخيرة في التطبيق.',
+        f1: 'طباعة واضحة دائمًا',
+        f1t: 'يُصدَّر كل ما تضيفه كرسم متجهي، فيبقى واضحًا على أي مقاس ورق. ولا يتم استبدال ملف PDF الأصلي أبدًا.',
+        f2: 'عربية تُكتب بشكل صحيح',
+        f2t: 'اكتب بالعربية أو الإنجليزية أو بكلتيهما في سطر واحد. والتطبيق كله متاح باللغتين.',
+        f3: 'رموز شبكات الغاز',
+        f3t: 'ضع المحابس والمساليب وطبات النهاية والمنظمات، ودوّرها لتتبع اتجاه الماسورة.',
+        f4: 'أكمل عملك لاحقًا',
+        f4t: 'احفظ المشروع لتبقى إضافاتك قابلة للتعديل، وافتحه مرة أخرى من قائمة المشاريع الأخيرة.',
+        install: 'تثبيت التطبيق',
+        i1: 'نزّل ملف التثبيت وافتحه.',
+        i2: 'قد يعرض ويندوز رسالة بأنه قام بحماية الكمبيوتر، لأن ملف التثبيت غير موقّع من ناشر مسجل. إذا نزّلته من هذه الصفحة، فاختر «مزيد من المعلومات» ثم «التشغيل على أي حال».',
+        i3: 'يفتح التطبيق بعد التثبيت، ثم يحدّث نفسه تلقائيًا.',
+        versions: 'كل الإصدارات',
+        problem: 'الإبلاغ عن مشكلة'
+      }
+      const $ = (id) => document.getElementById(id)
+      const texts = [...document.querySelectorAll('[data-t]')]
+      const picture = $('picture')
+      const pictures = [...document.querySelectorAll('[data-alt]')]
+      const english = { page: document.title, picture: picture.alt, megabytes: 'MB' }
+      for (const element of texts) english[element.dataset.t] = element.textContent
+      for (const element of pictures) english[element.dataset.alt] = element.alt
+
+      let language = 'en'
+      let release = null
+
+      function showRelease() {
+        if (!release) return
+        const words = language === 'ar' ? arabic : english
+        const locale = language === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'
+        $('version').textContent = release.version
+        $('released').textContent = release.date.toLocaleDateString(locale, { dateStyle: 'long' })
+        $('size').textContent = `${release.size} ${words.megabytes}`
+      }
+
+      const shot = $('shot')
+      const lens = $('lens')
+      const POWER = 2.6
+      // Where the lens waits, as a part of the picture: on the new valve.
+      const rest = { en: { x: 0.346, y: 0.381 }, ar: { x: 0.459, y: 0.381 } }
+      let spot = { ...rest.en }
+      let large = false
+
+      function showLens() {
+        const { clientWidth: width, clientHeight: height } = shot
+        const [x, y] = [spot.x * width, spot.y * height]
+        const middle = lens.clientWidth / 2
+        const small = `url(app-${language}.webp)`
+        lens.style.backgroundImage = large ? `url(app-${language}-large.webp), ${small}` : small
+        lens.style.backgroundSize = `${width * POWER}px ${height * POWER}px`
+        lens.style.backgroundPosition = `${middle - x * POWER}px ${middle - y * POWER}px`
+        lens.style.transform = `translate(${x}px, ${y}px)`
+      }
+
+      function follow(event) {
+        const box = shot.getBoundingClientRect()
+        spot = {
+          x: (event.clientX - box.left) / box.width,
+          y: (event.clientY - box.top) / box.height
+        }
+        showLens()
+      }
+
+      function setLanguage(next) {
+        language = next
+        const words = next === 'ar' ? arabic : english
+        document.documentElement.lang = next
+        document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr'
+        document.title = words.page
+        for (const element of texts) element.textContent = words[element.dataset.t]
+        picture.src = `app-${next}.webp`
+        picture.alt = words.picture
+        for (const element of pictures) element.alt = words[element.dataset.alt]
+        $('recent').src = `recent-${next}.webp`
+        spot = { ...rest[next] }
+        showLens()
+        $('language').textContent = next === 'ar' ? 'English' : 'العربية'
+        $('language').lang = next === 'ar' ? 'en' : 'ar'
+        showRelease()
+      }
+
+      // Private windows may refuse storage. The page works without it.
+      const remember = (value) => {
+        try {
+          if (value) localStorage.setItem('page-language', value)
+          return localStorage.getItem('page-language')
+        } catch {
+          return null
+        }
+      }
+      const asked = new URLSearchParams(location.search).get('lang')
+      const first = asked ?? remember() ?? navigator.language
+      setLanguage(first.startsWith('ar') ? 'ar' : 'en')
+      $('language').addEventListener('click', () => {
+        setLanguage(language === 'ar' ? 'en' : 'ar')
+        remember(language)
+      })
+
+      // Link straight to the newest installer. Without an answer, the button opens the release page.
+      fetch('https://api.github.com/repos/MahmoudElshiha/pdf-map-editor/releases/latest')
+        .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+        .then(({ tag_name, published_at, assets }) => {
+          const installer = assets.find((asset) => asset.name.endsWith('-setup.exe'))
+          if (!installer) return
+          document.querySelector('.download').href = installer.browser_download_url
+          release = {
+            version: tag_name.replace(/^v/, ''),
+            date: new Date(published_at),
+            size: Math.round(installer.size / 2 ** 20)
+          }
+          showRelease()
+        })
+        .catch(() => {})
+
+      shot.addEventListener('pointermove', follow)
+      shot.addEventListener('pointerdown', follow)
+      shot.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'touch') return
+        spot = { ...rest[language] }
+        showLens()
+      })
+      shot.addEventListener('keydown', (event) => {
+        const step = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1]
+        }[event.key]
+        if (!step) return
+        event.preventDefault()
+        spot.x = Math.min(1, Math.max(0, spot.x + step[0] * 0.02))
+        spot.y = Math.min(1, Math.max(0, spot.y + step[1] * 0.03))
+        showLens()
+      })
+      new ResizeObserver(showLens).observe(shot)
+      // The large picture can wait until the page itself is ready.
+      window.addEventListener('load', () => {
+        large = !navigator.connection?.saveData
+        showLens()
+      })
+    </script>
+  </body>
+</html>
